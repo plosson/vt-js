@@ -23,7 +23,11 @@ function sleep(ms: number): Promise<void> {
 const live = describe.skipIf(!apiKey);
 
 live("VirusTotal live API (read-only)", () => {
-  const client = new Client(apiKey!, { agent: "ke-vt-integration-tests" });
+  // Guard construction: the describe body is still evaluated when skipped, so
+  // building the client unconditionally would throw without a key (e.g. in CI).
+  const client = apiKey
+    ? new Client(apiKey, { agent: "ke-vt-integration-tests" })
+    : (undefined as unknown as Client);
 
   // Pace requests between tests for public keys (no-op when delayMs is 0).
   let first = true;
