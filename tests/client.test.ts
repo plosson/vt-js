@@ -148,6 +148,77 @@ describe("Client HTTP", () => {
   });
 });
 
+describe("Client file helpers", () => {
+  const HASH = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f";
+
+  test("getFile hits /files/{hash}", async () => {
+    server = new MockServer();
+    server.expectOrdered(
+      `/api/v3/files/${HASH}`,
+      jsonResponse({
+        data: { id: HASH, type: "file", attributes: { size: 68 } },
+      }),
+    );
+    server.start();
+    const client = server.newClient();
+    const f = await client.getFile(HASH);
+    expect(f.type).toBe("file");
+    expect(f.id).toBe(HASH);
+    expect(f.size).toBe(68);
+  });
+
+  test("fileRelationship iterates /files/{hash}/{relationship}", async () => {
+    server = new MockServer();
+    server.expectOrdered(
+      `/api/v3/files/${HASH}/contacted_domains`,
+      jsonResponse({
+        data: [{ id: "evil.example", type: "domain", attributes: {} }],
+      }),
+    );
+    server.start();
+    const client = server.newClient();
+    const ids: string[] = [];
+    for await (const d of client.fileRelationship(HASH, "contacted_domains", { limit: 5 })) {
+      ids.push(d.id!);
+    }
+    expect(ids).toEqual(["evil.example"]);
+  });
+
+  test("fileBehaviours iterates /files/{hash}/behaviours", async () => {
+    server = new MockServer();
+    server.expectOrdered(
+      `/api/v3/files/${HASH}/behaviours`,
+      jsonResponse({
+        data: [
+          { id: `${HASH}_sandbox`, type: "file_behaviour", attributes: {} },
+        ],
+      }),
+    );
+    server.start();
+    const client = server.newClient();
+    const reports = [];
+    for await (const r of client.fileBehaviours(HASH)) {
+      reports.push(r);
+    }
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.type).toBe("file_behaviour");
+  });
+
+  test("fileBehaviourSummary returns the data field", async () => {
+    server = new MockServer();
+    server.expectOrdered(
+      `/api/v3/files/${HASH}/behaviour_summary`,
+      jsonResponse({ data: { processes_created: ["a.exe"], mutexes_created: [] } }),
+    );
+    server.start();
+    const client = server.newClient();
+    const summary = (await client.fileBehaviourSummary(HASH)) as {
+      processes_created: string[];
+    };
+    expect(summary.processes_created).toEqual(["a.exe"]);
+  });
+});
+
 describe("Client downloads", () => {
   test("downloadFile writes content", async () => {
     server = new MockServer();

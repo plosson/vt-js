@@ -21,6 +21,7 @@ export type {
   IteratorRequestOptions,
   ScanOptions,
   FileInput,
+  FileRelationship,
 } from "./client.ts";
 
 export { APIError } from "./error.ts";

@@ -18,7 +18,7 @@ import { Feed, type FeedType } from "./feed.ts";
 import { CollectionIterator } from "./iterator.ts";
 import { VTObject } from "./object.ts";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 type Dict = Record<string, unknown>;
 
@@ -35,6 +35,29 @@ export function urlId(url: string): string {
 
 /** A file to scan: either a path string, or a Blob/File. */
 export type FileInput = string | Blob;
+
+/**
+ * Common file relationship names (used by {@link Client.fileRelationship}).
+ * Any string is also accepted — this union only drives autocompletion.
+ */
+export type FileRelationship =
+  | "contacted_domains"
+  | "contacted_ips"
+  | "contacted_urls"
+  | "embedded_domains"
+  | "embedded_ips"
+  | "embedded_urls"
+  | "dropped_files"
+  | "bundled_files"
+  | "compressed_parents"
+  | "execution_parents"
+  | "similar_files"
+  | "pe_resource_parents"
+  | "pe_resource_children"
+  | "comments"
+  | "votes"
+  | "behaviours"
+  | "graphs";
 
 /** Accepted raw request body types. */
 export type RequestBody =
@@ -388,6 +411,51 @@ export class Client {
 
   feed(feedType: FeedType, cursor?: string): Feed {
     return new Feed(this, feedType, cursor);
+  }
+
+  // --- File convenience helpers ---------------------------------------------
+
+  /**
+   * Fetches a file object by hash (SHA-256, SHA-1 or MD5).
+   * Thin wrapper over `getObject("/files/{}")`.
+   */
+  async getFile(
+    hash: string,
+    options: Omit<RequestOptions, "pathArgs"> = {},
+  ): Promise<VTObject> {
+    return this.getObject("/files/{}", { ...options, pathArgs: [hash] });
+  }
+
+  /**
+   * Iterates a file's related objects, e.g. "contacted_domains",
+   * "dropped_files" or "similar_files". Any relationship name is accepted; the
+   * common ones are suggested via {@link FileRelationship}.
+   */
+  fileRelationship(
+    hash: string,
+    relationship: FileRelationship | (string & {}),
+    options: Omit<IteratorRequestOptions, "pathArgs"> = {},
+  ): CollectionIterator {
+    return this.iterator("/files/{}/{}", {
+      ...options,
+      pathArgs: [hash, relationship],
+    });
+  }
+
+  /** Iterates the sandbox behaviour reports for a file. */
+  fileBehaviours(
+    hash: string,
+    options: Omit<IteratorRequestOptions, "pathArgs"> = {},
+  ): CollectionIterator {
+    return this.iterator("/files/{}/behaviours", { ...options, pathArgs: [hash] });
+  }
+
+  /**
+   * Returns the merged sandbox behaviour summary for a file (processes,
+   * registry keys, network traffic, MITRE ATT&CK techniques, ...).
+   */
+  async fileBehaviourSummary(hash: string): Promise<unknown> {
+    return this.getData("/files/{}/behaviour_summary", { pathArgs: [hash] });
   }
 
   // --- Scanning -------------------------------------------------------------

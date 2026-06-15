@@ -1,6 +1,6 @@
 {
   "name": "@plosson/vt-js",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unofficial TypeScript/Bun client library for the VirusTotal API v3 (port of vt-py)",
   "license": "Apache-2.0",
   "author": "plosson",
