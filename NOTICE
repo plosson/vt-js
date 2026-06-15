@@ -1,0 +1,19 @@
+@plosson/vt-js
+Copyright 2026 plosson
+
+This product is an unofficial, independent TypeScript/Bun port of vt-py, the
+official Python client library for VirusTotal.
+
+vt-py:
+  Copyright The vt-py authors. All Rights Reserved.
+  Licensed under the Apache License, Version 2.0.
+  https://github.com/VirusTotal/vt-py
+
+This project is not affiliated with, endorsed by, or sponsored by VirusTotal or
+Google. "VirusTotal" is a trademark of its respective owner.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. A copy of the License is
+included in the LICENSE file and is available at:
+
+  http://www.apache.org/licenses/LICENSE-2.0

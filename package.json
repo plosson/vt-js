@@ -1,0 +1,58 @@
+{
+  "name": "@plosson/vt-js",
+  "version": "0.1.0",
+  "description": "Unofficial TypeScript/Bun client library for the VirusTotal API v3 (port of vt-py)",
+  "license": "Apache-2.0",
+  "author": "plosson",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/plosson/vt-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/plosson/vt-js/issues"
+  },
+  "homepage": "https://github.com/plosson/vt-js#readme",
+  "keywords": [
+    "virustotal",
+    "vt",
+    "malware",
+    "security",
+    "threat-intelligence",
+    "api-client",
+    "bun"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "bun run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "seek-bzip": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  }
+}
